@@ -222,10 +222,8 @@ def main(
         _accept_hooks = click.confirm("Do you want to execute hooks?")
     elif accept_hooks == "warn":
         _accept_hooks = "warn"
-    elif accept_hooks == "yes":
-        _accept_hooks = True
     else:
-        _accept_hooks = accept_hooks
+        _accept_hooks = accept_hooks == "yes"
 
     if replay_file:
         replay = replay_file
