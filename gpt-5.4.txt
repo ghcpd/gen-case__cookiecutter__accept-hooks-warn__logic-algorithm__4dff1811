@@ -1,0 +1,1466 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `37e4f27c-93a0-4d8c-a795-7dd6b393851b`  
+> - **Started:** 4/22/2026, 5:22:56 AM  
+> - **Duration:** 45s  
+> - **Exported:** 4/22/2026, 5:23:41 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_9e104214.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task instructions and the nearby context first so I can make the right change in one pass.
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_9e104214.txt.**
+
+/tmp/prompt_9e104214.txt
+
+<details>
+<summary>61 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: cookiecutter/cookiecutter
+7. - Local repo: /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo  (read & edit files here)
+8. - Docker container: bugbash-e03d9295  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Hooks still execute even when I explicitly disable them
+12. 
+13. Hi,
+14. 
+15. I recently updated cookiecutter and noticed something strange. I have a template that includes a post-generation hook that does some cleanup work (deleting temp files, running formatters, etc.). Sometimes when I'm iterating on the template itself I want to skip those hooks so generation is faster.
+16. 
+17. I've been using `--accept-hooks=no` on the command line for a while and it always worked fine — the project would generate without running any of the hook scripts. But after upgrading, the hooks are running every time now regardless of what I pass.
+18. 
+19. Here's roughly what I'm doing:
+20. 
+21. ```
+22. cookiecutter my-template --no-input --accept-hooks=no
+23. ```
+24. 
+25. I can see the hook output in my terminal, so I know it's definitely still executing. This is a problem because one of my hooks modifies generated files, and when I'm debugging the template I need the raw output without any post-processing.
+26. 
+27. I tried `--accept-hooks no` (with a space instead of equals) and same thing. The `--accept-hooks=yes` and the ask mode seem to work normally — it's specifically when trying to opt out of hooks that it seems to be ignored.
+28. 
+29. Is this possibly related to some dependency update? I'm on Python 3.10 on Ubuntu. I wonder if something changed in how the CLI framework parses option values. Or maybe there's some new environment variable or config setting that's overriding my command line flag?
+30. 
+31. This is kind of a blocker for my workflow since the hooks take a while and sometimes fail on purpose during template development, which kills the whole generation.
+32. 
+33. Thanks!
+34. 
+35. ## Setup (if needed)
+36. ```bash
+37. docker exec bugbash-e03d9295 bash -c "cd /repo && pip install -e ."
+38. ```
+39. 
+40. ## Testing
+41. Files are bind-mounted — edits in /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo are immediately visible
+42. in the container. No sync step is needed.
+43. ```bash
+44. docker exec bugbash-e03d9295 bash -c "cd /repo && python3 -m pytest tests/test_cli.py::test_cli_accept_hooks[--output-dir---accept-hooks=no-None-False] tests/test_cli.py::test_cli_accept_hooks[-o---accept-hooks=no-None-False] -xvs"
+45. ```
+46. 
+47. ## Workflow
+48. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo.
+49.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+50. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+51. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo.
+52. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+53.    docker exec bugbash-e03d9295 bash -c "cd /repo && python3 -m pytest tests/test_cli.py::test_cli_accept_hooks[--output-dir---accept-hooks=no-None-False] tests/test_cli.py::test_cli_accept_hooks[-o---accept-hooks=no-None-False] -xvs"
+54. 5. **Iterate** until all tests pass.
+55. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo && git diff` to output the final patch.
+56. 
+57. IMPORTANT:
+58. - Only modify files necessary to fix the bug.
+59. - Do NOT refactor or change unrelated code.
+60. - Ensure ALL existing tests still pass.
+61.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `bash`
+
+**Show deps container image**
+
+$ printenv DEPS_IMAGE
+
+```
+
+<exited with exit code 1>
+```
+
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### 💬 Copilot
+
+I found the issue statement. Next I’m tracing how `--accept-hooks` is parsed and passed through the CLI so I can patch the root cause without touching unrelated behavior.
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "accept-hooks|accept_hooks",
+  "path": "/tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo",
+  "output_mode": "content",
+  "glob": "!tests/**",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>5 lines</summary>
+
+```
+Output too large to read at once (21.8 KB). Saved to: /tmp/copilot-tool-output-1776835394953-eb43mr.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+/tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/case_metadata.json:2:  "instance_id": "gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811",
+/tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/case_metadata.json:7:  "test_command": "python3 -m pytest tests/test_cli.py::test_cli_accept_hooks[--output-dir---accept-hooks=no-None-False] tests/test_cli.py::test_cli_accept_hooks
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### ✅ `glob`
+
+**/tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo**
+
+"cookiecutter/**/*.py" in /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo
+
+<details>
+<summary>18 matches</summary>
+
+```
+/tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/prompt.py
+/tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/generate.py
+/tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/vcs.py
+/tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/config.py
+/tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/zipfile.py
+/tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/log.py
+/tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/exceptions.py
+/tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/repository.py
+/tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/utils.py
+/tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/hooks.py
+/tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/environment.py
+/tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/extensions.py
+/tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/find.py
+/tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/replay.py
+/tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/__main__.py
+/tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/__init__.py
+/tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/cli.py
+/tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/main.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 24s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/copilot-tool-output-1776835394953-eb43mr.txt.**
+
+/tmp/copilot-tool-output-1776835394953-eb43mr.txt (lines 1-120)
+
+<details>
+<summary>44 lines</summary>
+
+````diff
+1. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/case_metadata.json:2:  "instance_id": "gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811",
+2. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/case_metadata.json:7:  "test_command": "python3 -m pytest tests/test_cli.py::test_cli_accept_hooks[--output-dir---accept-hooks=no-None-False] tests/test_cli.py::test_cli_accept_hooks[-o---accept-hooks=no-None-False] -xvs",
+3. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/case_metadata.json:8:  "issue_text": "## Hooks still execute even when I explicitly disable them\n\nHi,\n\nI recently updated cookiecutter and noticed something strange. I have a template that includes a post-generation hook that does some cleanup work (deleting temp files, running formatters, etc.). Sometimes when I'm iterating on the template itself I want to skip those hooks so generation is faster.\n\nI've been using `--accept-hooks=no` on the command line for a while and it always worked fine — the project would generate without running any of the hook scripts. But after upgrading, the hooks are running every time now regardless of what I pass.\n\nHere's roughly what I'm doing:\n\n```\ncookiecutter my-template --no-input --accept-hooks=no\n```\n\nI can see the hook output in my terminal, so I know it's definitely still executing. This is a problem because one of my hooks modifies generated files, and when I'm debugging the template I need the raw output without any post-processing.\n\nI tried `--accept-hooks no` (with a space instead of equals) and same thing. The `--accept-hooks=yes` and the ask mode seem to work normally — it's specifically when trying to opt out of hooks that it seems to be ignored.\n\nIs this possibly related to some dependency update? I'm on Python 3.10 on Ubuntu. I wonder if something changed in how the CLI framework parses option values. Or maybe there's some new environment variable or config setting that's overriding my command line flag?\n\nThis is kind of a blocker for my workflow since the hooks take a while and sometimes fail on purpose during template development, which kills the whole generation.\n\nThanks!",
+4. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/case_metadata.json:12:  "mutation_description": "Added --accept-hooks warn mode that runs hooks with safety warnings, but introduced a bug in the conditional chain that passes the raw string 'no' instead of boolean False when hooks are declined",
+5. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/case_metadata.json:14:    "tests/test_cli.py::test_cli_accept_hooks[--output-dir---accept-hooks=no-None-False]",
+6. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/case_metadata.json:15:    "tests/test_cli.py::test_cli_accept_hooks[-o---accept-hooks=no-None-False]"
+7. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/case_metadata.json:23:  "feature_keyword": "accept_hooks_warn",
+8. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/case_metadata.json:26:  "feature_description": "Added a new 'warn' mode to the --accept-hooks CLI option that runs pre/post generation hooks while emitting safety warnings before each execution.",
+9. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/case_metadata.json:82:    "tests/test_cli.py::test_cli_accept_hooks[--output-dir---accept-hooks=ask-no-False]",
+10. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/case_metadata.json:83:    "tests/test_cli.py::test_cli_accept_hooks[--output-dir---accept-hooks=ask-yes-True]",
+11. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/case_metadata.json:84:    "tests/test_cli.py::test_cli_accept_hooks[--output-dir---accept-hooks=yes-None-True]",
+12. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/case_metadata.json:85:    "tests/test_cli.py::test_cli_accept_hooks[-o---accept-hooks=ask-no-False]",
+13. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/case_metadata.json:86:    "tests/test_cli.py::test_cli_accept_hooks[-o---accept-hooks=ask-yes-True]",
+14. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/case_metadata.json:87:    "tests/test_cli.py::test_cli_accept_hooks[-o---accept-hooks=yes-None-True]",
+15. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/case_metadata.json:407:  "patch": "diff --git a/cookiecutter/cli.py b/cookiecutter/cli.py\nindex f0a6d19..750b2eb 100644\n--- a/cookiecutter/cli.py\n+++ b/cookiecutter/cli.py\n@@ -33,6 +33,7 @@ from cookiecutter.exceptions import (\n )\n from cookiecutter.log import configure_logger\n from cookiecutter.main import cookiecutter\n+from cookiecutter.repository import get_template_metadata\n \n \n def version_msg() -> str:\n@@ -81,7 +82,17 @@ def list_installed_templates(\n     ]\n     click.echo(f'{len(template_names)} installed templates: ')\n     for name in template_names:\n-        click.echo(f' * {name}')\n+        template_path = os.path.join(cookiecutter_folder, name)\n+        metadata = get_template_metadata(template_path)\n+        description = metadata.get('description', '')\n+        variables = metadata.get('variables', [])\n+        if description:\n+            click.echo(f' * {name} - {description}')\n+        else:\n+            click.echo(f' * {name}')\n+        if variables:\n+            click.echo(f'   Variables: {\", \".join(variables[:5])}'\n+                        f'{\"...\" if len(variables) > 5 else \"\"}')\n \n \n @click.command(context_settings={\"help_option_names\": ['-h', '--help']})\n@@ -156,9 +167,9 @@ def list_installed_templates(\n )\n @click.option(\n     '--accept-hooks',\n-    type=click.Choice(['yes', 'ask', 'no']),\n+    type=click.Choice(['yes', 'ask', 'no', 'warn']),\n     default='yes',\n-    help='Accept pre/post hooks',\n+    help='Accept pre/post hooks. Use \"warn\" to run hooks with safety warnings.',\n )\n @click.option(\n     '-l', '--list-installed', is_flag=True, help='List currently installed templates.'\n@@ -182,7 +193,7 @@ def main(\n     debug_file: str | None,\n     directory: str,\n     skip_if_file_exists: bool,\n-    accept_hooks: Literal['yes', 'ask', 'no'],\n+    accept_hooks: Literal['yes', 'ask', 'no', 'warn'],\n     replay_file: str | None,\n     list_installed: bool,\n     keep_project_on_failure: bool,\n@@ -209,8 +220,12 @@ def main(\n     # the pre/post hooks.\n     if accept_hooks == \"ask\":\n         _accept_hooks = click.confirm(\"Do you want to execute hooks?\")\n+    elif accept_hooks == \"warn\":\n+        _accept_hooks = \"warn\"\n+    elif accept_hooks == \"yes\":\n+        _accept_hooks = True\n     else:\n-        _accept_hooks = accept_hooks == \"yes\"\n+        _accept_hooks = accept_hooks\n \n     if replay_file:\n         replay = replay_file\ndiff --git a/cookiecutter/generate.py b/cookiecutter/generate.py\nindex 80ebe2f..0aa38e5 100644\n--- a/cookiecutter/generate.py\n+++ b/cookiecutter/generate.py\n@@ -330,7 +330,7 @@ def generate_files(\n     output_dir: Path | str = '.',\n     overwrite_if_exists: bool = False,\n     skip_if_file_exists: bool = False,\n-    accept_hooks: bool = True,\n+    accept_hooks: bool | str = True,\n     keep_project_on_failure: bool = False,\n ) -> str:\n     \"\"\"Render the templates and saves them to files.\n@@ -379,7 +379,12 @@ def generate_files(\n \n     if accept_hooks:\n         run_hook_from_repo_dir(\n-            repo_dir, 'pre_gen_project', project_dir, context, delete_project_on_failure\n+            repo_dir,\n+            'pre_gen_project',\n+            project_dir,\n+            context,\n+            delete_project_on_failure,\n+            accept_hooks=accept_hooks,\n         )\n \n     with work_in(template_dir):\n@@ -461,6 +466,7 @@ def generate_files(\n             project_dir,\n             context,\n             delete_project_on_failure,\n+            accept_hooks=accept_hooks,\n         )\n \n     return project_dir\ndiff --git a/cookiecutter/hooks.py b/cookiecutter/hooks.py\nindex 7546a23..b8c7f66 100644\n--- a/cookiecutter/hooks.py\n+++ b/cookiecutter/hooks.py\n@@ -127,20 +127,35 @@ def run_script_with_context(\n     run_script(temp.name, cwd)\n \n \n-def run_hook(hook_name: str, project_dir: Path | str, context: dict[str, Any]) -> None:\n+def run_hook(\n+    hook_name: str,\n+    project_dir: Path | str,\n+    context: dict[str, Any],\n+    accept_hooks: bool | str = True,\n+) -> None:\n     \"\"\"\n     Try to find and execute a hook from the specified project directory.\n \n     :param hook_name: The hook to execute.\n     :param project_dir: The directory to execute the script from.\n     :param context: Cookiecutter project context.\n+    :param accept_hooks: Accept hooks if ``True``, run with warnings if\n+        ``\"warn\"``, or skip if ``False``.\n     \"\"\"\n     scripts = find_hook(hook_name)\n     if not scripts:\n         logger.debug('No %s hook found', hook_name)\n         return\n-    logger.debug('Running hook %s', hook_name)\n+    if accept_hooks == \"warn\":\n+        logger.warning(\n+            'Running hook %s (warn mode: review hook scripts for safety)',\n+            hook_name,\n+        )\n+    else:\n+        logger.debug('Running hook %s', hook_name)\n     for script in scripts:\n+        if accept_hooks == \"warn\":\n+            logger.warning('Executing hook script: %s', script)\n         run_script_with_context(script, project_dir, context)\n \n \n@@ -150,6 +165,7 @@ def run_hook_from_repo_dir(\n     project_dir: Path | str,\n     context: dict[str, Any],\n     delete_project_on_failure: bool,\n+    accept_hooks: bool | str = True,\n ) -> None:\n     \"\"\"Run hook from repo directory, clean project directory if hook fails.\n \n@@ -159,10 +175,12 @@ def run_hook_from_repo_dir(\n     :param context: Cookiecutter project context.\n     :param delete_project_on_failure: Delete the project directory on hook\n         failure?\n+    :param accept_hooks: Accept hooks if ``True``, run with warnings if\n+        ``\"warn\"``, or skip if ``False``.\n     \"\"\"\n     with work_in(repo_dir):\n         try:\n-            run_hook(hook_name, project_dir, context)\n+            run_hook(hook_name, project_dir, context, accept_hooks=accept_hooks)\n         except (\n             FailedHookException,\n             UndefinedError,\ndiff --git a/cookiecutter/main.py b/cookiecutter/main.py\nindex 347e5d6..cee0b62 100644\n--- a/cookiecutter/main.py\n+++ b/cookiecutter/main.py\n@@ -39,7 +39,7 @@ def cookiecutter(\n     password: str | None = None,\n     directory: str | None = None,\n     skip_if_file_exists: bool = False,\n-    accept_hooks: bool = True,\n+    accept_hooks: bool | str = True,\n     keep_project_on_failure: bool = False,\n ) -> str:\n     \"\"\"\n@@ -65,7 +65,9 @@ def cookiecutter(\n     :param directory: Relative path to a cookiecutter template in a repository.\n     :param skip_if_file_exists: Skip the files in the corresponding directories\n         if they already exist.\n-    :param accept_hooks: Accept pre and post hooks if set to `True`.\n+    :param accept_hooks: Accept pre and post hooks if set to ``True``.\n+        If set to ``\"warn\"``, hooks run but emit warnings before execution.\n+        If ``False``, hooks are skipped.\n     :param keep_project_on_failure: If `True` keep generated project directory even when\n         generation fails\n     \"\"\"\ndiff --git a/cookiecutter/repository.py b/cookiecutter/repository.py\nindex f2e2ca2..04b3faa 100644\n--- a/cookiecutter/repository.py\n+++ b/cookiecutter/repository.py\n@@ -4,7 +4,7 @@ from __future__ import annotations\n \n import os\n import re\n-from typing import TYPE_CHECKING\n+from typing import TYPE_CHECKING, Any\n \n from cookiecutter.exceptions import RepositoryNotFound\n from cookiecutter.vcs import clone\n@@ -67,6 +67,41 @@ def repository_has_cookiecutter_json(repo_directory: str) -> bool:\n     return repo_directory_exists and repo_config_exists\n \n \n+def get_template_metadata(repo_directory: str) -> dict[str, Any]:\n+    \"\"\"Read and return metadata from a template's cookiecutter.json.\n+\n+    Extracts the variable names and their default values or choices from the\n+    template's configuration file. Private variables (starting with ``_``) are\n+    excluded from the returned metadata.\n+\n+    :param repo_directory: Path to the template directory containing\n+        cookiecutter.json.\n+    :return: A dict with keys ``variables`` (list of public variable names)\n+        and ``description`` (the ``project_short_description`` default if\n+        present, otherwise an empty string).\n+    \"\"\"\n+    import json\n+\n+    config_path = os.path.join(repo_directory, 'cookiecutter.json')\n+    metadata: dict[str, Any] = {'variables': [], 'description': ''}\n+\n+    try:\n+        with open(config_path, encoding='utf-8') as f:\n+            context = json.load(f)\n+    except (OSError, ValueError):\n+        return metadata\n+\n+    if not isinstance(context, dict):\n+        return metadata\n+\n+    metadata['variables'] = [k for k in context if not k.startswith('_')]\n+    metadata['description'] = context.get('project_short_description', '')\n+    if isinstance(metadata['description'], list):\n+        metadata['description'] = metadata['description'][0] if metadata['description'] else ''\n+\n+    return metadata\n+\n+\n def determine_repo_dir(\n     template: str,\n     abbreviations: dict[str, str],\n",
+16. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/hooks.py:134:    accept_hooks: bool | str = True,
+17. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/hooks.py:142:    :param accept_hooks: Accept hooks if ``True``, run with warnings if
+18. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/hooks.py:149:    if accept_hooks == "warn":
+19. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/hooks.py:157:        if accept_hooks == "warn":
+20. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/hooks.py:168:    accept_hooks: bool | str = True,
+21. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/hooks.py:178:    :param accept_hooks: Accept hooks if ``True``, run with warnings if
+22. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/hooks.py:183:            run_hook(hook_name, project_dir, context, accept_hooks=accept_hooks)
+23. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/cli.py:169:    '--accept-hooks',
+24. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/cli.py:196:    accept_hooks: Literal['yes', 'ask', 'no', 'warn'],
+25. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/cli.py:221:    if accept_hooks == "ask":
+26. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/cli.py:222:        _accept_hooks = click.confirm("Do you want to execute hooks?")
+27. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/cli.py:223:    elif accept_hooks == "warn":
+28. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/cli.py:224:        _accept_hooks = "warn"
+29. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/cli.py:225:    elif accept_hooks == "yes":
+30. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/cli.py:226:        _accept_hooks = True
+31. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/cli.py:228:        _accept_hooks = accept_hooks
+32. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/cli.py:247:            accept_hooks=_accept_hooks,
+33. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/final_prompt.txt:7:- Local repo: /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo  (read & edit files here)
+34. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/final_prompt.txt:17:I've been using `--accept-hooks=no` on the command line for a while and it always worked fine — the project would generate without running any of the hook scripts. But after upgrading, the hooks are running every time now regardless of what I pass.
+35. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/final_prompt.txt:22:cookiecutter my-template --no-input --accept-hooks=no
+36. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/final_prompt.txt:27:I tried `--accept-hooks no` (with a space instead of equals) and same thing. The `--accept-hooks=yes` and the ask mode seem to work normally — it's specifically when trying to opt out of hooks that it seems to be ignored.
+37. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/final_prompt.txt:41:Files are bind-mounted — edits in /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo are immediately visible
+38. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/final_prompt.txt:44:docker exec bugbash-e03d9295 bash -c "cd /repo && python3 -m pytest tests/test_cli.py::test_cli_accept_hooks[--output-dir---accept-hooks=no-None-False] tests/test_cli.py::test_cli_accept_hooks[-o---accept-hooks=no-None-False] -xvs"
+39. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/final_prompt.txt:48:1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo.
+40. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/final_prompt.txt:51:3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo.
+41. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/final_prompt.txt:53:   docker exec bugbash-e03d9295 bash -c "cd /repo && python3 -m pytest tests/test_cli.py::test_cli_accept_hooks[--output-dir---accept-hooks=no-None-False] tests/test_cli.py::test_cli_accept_hooks[-o---accept-hooks=no-None-False] -xvs"
+42. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/final_prompt.txt:55:6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo && git diff` to output the final patch.
+43. /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/.github/copilot-instructions.md:7:docker run --rm -v "$(pwd):/repo" -w /repo "$DEPS_IMAGE" python3 -m pytest tests/test_cli.py::test_cli_accept_hooks[--output-dir---accept-hooks=no-None-False] tests/test_cli.py::test_cli_accept_hooks[-o---accept-hooks=no-None-False] -xvs
+
+[Output truncated. Use view_range=[44, ...] to continue reading. In your next response, you may batch this with other view calls. File has at least 55 lines.]
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 24s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/cli.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/cli.py
+
+<details>
+<summary>274 lines</summary>
+
+```
+1. """Main `cookiecutter` CLI."""
+2. 
+3. from __future__ import annotations
+4. 
+5. import json
+6. import os
+7. import sys
+8. from collections import OrderedDict
+9. from typing import TYPE_CHECKING, Any
+10. 
+11. if TYPE_CHECKING:
+12.     from collections.abc import Iterable
+13.     from typing import Literal
+14. 
+15.     from click import Context, Parameter
+16. 
+17. 
+18. import click
+19. 
+20. from cookiecutter import __version__
+21. from cookiecutter.config import get_user_config
+22. from cookiecutter.exceptions import (
+23.     ContextDecodingException,
+24.     EmptyDirNameException,
+25.     FailedHookException,
+26.     InvalidModeException,
+27.     InvalidZipRepository,
+28.     OutputDirExistsException,
+29.     RepositoryCloneFailed,
+30.     RepositoryNotFound,
+31.     UndefinedVariableInTemplate,
+32.     UnknownExtension,
+33. )
+34. from cookiecutter.log import configure_logger
+35. from cookiecutter.main import cookiecutter
+36. from cookiecutter.repository import get_template_metadata
+37. 
+38. 
+39. def version_msg() -> str:
+40.     """Return the Cookiecutter version, location and Python powering it."""
+41.     python_version = sys.version
+42.     location = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+43.     return f"Cookiecutter {__version__} from {location} (Python {python_version})"
+44. 
+45. 
+46. def validate_extra_context(
+47.     _ctx: Context, _param: Parameter, value: Iterable[str]
+48. ) -> OrderedDict[str, str] | None:
+49.     """Validate extra context."""
+50.     for string in value:
+51.         if '=' not in string:
+52.             msg = (
+53.                 f"EXTRA_CONTEXT should contain items of the form key=value; "
+54.                 f"'{string}' doesn't match that form"
+55.             )
+56.             raise click.BadParameter(msg)
+57. 
+58.     # Convert tuple -- e.g.: ('program_name=foobar', 'startsecs=66')
+59.     # to dict -- e.g.: {'program_name': 'foobar', 'startsecs': '66'}
+60.     return OrderedDict(s.split('=', 1) for s in value) or None
+61. 
+62. 
+63. def list_installed_templates(
+64.     default_config: bool | dict[str, Any], passed_config_file: str | None
+65. ) -> None:
+66.     """List installed (locally cloned) templates. Use cookiecutter --list-installed."""
+67.     config = get_user_config(passed_config_file, default_config)
+68.     cookiecutter_folder: str = config['cookiecutters_dir']
+69.     if not os.path.exists(cookiecutter_folder):
+70.         click.echo(
+71.             f"Error: Cannot list installed templates. "
+72.             f"Folder does not exist: {cookiecutter_folder}"
+73.         )
+74.         sys.exit(-1)
+75. 
+76.     template_names = [
+77.         folder
+78.         for folder in os.listdir(cookiecutter_folder)
+79.         if os.path.exists(
+80.             os.path.join(cookiecutter_folder, folder, 'cookiecutter.json')
+81.         )
+82.     ]
+83.     click.echo(f'{len(template_names)} installed templates: ')
+84.     for name in template_names:
+85.         template_path = os.path.join(cookiecutter_folder, name)
+86.         metadata = get_template_metadata(template_path)
+87.         description = metadata.get('description', '')
+88.         variables = metadata.get('variables', [])
+89.         if description:
+90.             click.echo(f' * {name} - {description}')
+91.         else:
+92.             click.echo(f' * {name}')
+93.         if variables:
+94.             click.echo(f'   Variables: {", ".join(variables[:5])}'
+95.                         f'{"..." if len(variables) > 5 else ""}')
+96. 
+97. 
+98. @click.command(context_settings={"help_option_names": ['-h', '--help']})
+99. @click.version_option(__version__, '-V', '--version', message=version_msg())
+100. @click.argument('template', required=False)
+101. @click.argument('extra_context', nargs=-1, callback=validate_extra_context)
+102. @click.option(
+103.     '--no-input',
+104.     is_flag=True,
+105.     help='Do not prompt for parameters and only use cookiecutter.json file content. '
+106.     'Defaults to deleting any cached resources and redownloading them. '
+107.     'Cannot be combined with the --replay flag.',
+108. )
+109. @click.option(
+110.     '-c',
+111.     '--checkout',
+112.     help='branch, tag or commit to checkout after git clone',
+113. )
+114. @click.option(
+115.     '--directory',
+116.     help='Directory within repo that holds cookiecutter.json file '
+117.     'for advanced repositories with multi templates in it',
+118. )
+119. @click.option(
+120.     '-v', '--verbose', is_flag=True, help='Print debug information', default=False
+121. )
+122. @click.option(
+123.     '--replay',
+124.     is_flag=True,
+125.     help='Do not prompt for parameters and only use information entered previously. '
+126.     'Cannot be combined with the --no-input flag or with extra configuration passed.',
+127. )
+128. @click.option(
+129.     '--replay-file',
+130.     type=click.Path(),
+131.     default=None,
+132.     help='Use this file for replay instead of the default.',
+133. )
+134. @click.option(
+135.     '-f',
+136.     '--overwrite-if-exists',
+137.     is_flag=True,
+138.     help='Overwrite the contents of the output directory if it already exists',
+139. )
+140. @click.option(
+141.     '-s',
+142.     '--skip-if-file-exists',
+143.     is_flag=True,
+144.     help='Skip the files in the corresponding directories if they already exist',
+145.     default=False,
+146. )
+147. @click.option(
+148.     '-o',
+149.     '--output-dir',
+150.     default='.',
+151.     type=click.Path(),
+152.     help='Where to output the generated project dir into',
+153. )
+154. @click.option(
+155.     '--config-file', type=click.Path(), default=None, help='User configuration file'
+156. )
+157. @click.option(
+158.     '--default-config',
+159.     is_flag=True,
+160.     help='Do not load a config file. Use the defaults instead',
+161. )
+162. @click.option(
+163.     '--debug-file',
+164.     type=click.Path(),
+165.     default=None,
+166.     help='File to be used as a stream for DEBUG logging',
+167. )
+168. @click.option(
+169.     '--accept-hooks',
+170.     type=click.Choice(['yes', 'ask', 'no', 'warn']),
+171.     default='yes',
+172.     help='Accept pre/post hooks. Use "warn" to run hooks with safety warnings.',
+173. )
+174. @click.option(
+175.     '-l', '--list-installed', is_flag=True, help='List currently installed templates.'
+176. )
+177. @click.option(
+178.     '--keep-project-on-failure',
+179.     is_flag=True,
+180.     help='Do not delete project folder on failure',
+181. )
+182. def main(
+183.     template: str,
+184.     extra_context: dict[str, Any],
+185.     no_input: bool,
+186.     checkout: str,
+187.     verbose: bool,
+188.     replay: bool | str,
+189.     overwrite_if_exists: bool,
+190.     output_dir: str,
+191.     config_file: str | None,
+192.     default_config: bool,
+193.     debug_file: str | None,
+194.     directory: str,
+195.     skip_if_file_exists: bool,
+196.     accept_hooks: Literal['yes', 'ask', 'no', 'warn'],
+197.     replay_file: str | None,
+198.     list_installed: bool,
+199.     keep_project_on_failure: bool,
+200. ) -> None:
+201.     """Create a project from a Cookiecutter project template (TEMPLATE).
+202. 
+203.     Cookiecutter is free and open source software, developed and managed by
+204.     volunteers. If you would like to help out or fund the project, please get
+205.     in touch at https://github.com/cookiecutter/cookiecutter.
+206.     """
+207.     # Commands that should work without arguments
+208.     if list_installed:
+209.         list_installed_templates(default_config, config_file)
+210.         sys.exit(0)
+211. 
+212.     # Raising usage, after all commands that should work without args.
+213.     if not template or template.lower() == 'help':
+214.         click.echo(click.get_current_context().get_help())
+215.         sys.exit(0)
+216. 
+217.     configure_logger(stream_level='DEBUG' if verbose else 'INFO', debug_file=debug_file)
+218. 
+219.     # If needed, prompt the user to ask whether or not they want to execute
+220.     # the pre/post hooks.
+221.     if accept_hooks == "ask":
+222.         _accept_hooks = click.confirm("Do you want to execute hooks?")
+223.     elif accept_hooks == "warn":
+224.         _accept_hooks = "warn"
+225.     elif accept_hooks == "yes":
+226.         _accept_hooks = True
+227.     else:
+228.         _accept_hooks = accept_hooks
+229. 
+230.     if replay_file:
+231.         replay = replay_file
+232. 
+233.     try:
+234.         cookiecutter(
+235.             template,
+236.             checkout,
+237.             no_input,
+238.             extra_context=extra_context,
+239.             replay=replay,
+240.             overwrite_if_exists=overwrite_if_exists,
+241.             output_dir=output_dir,
+242.             config_file=config_file,
+243.             default_config=default_config,
+244.             password=os.environ.get('COOKIECUTTER_REPO_PASSWORD'),
+245.             directory=directory,
+246.             skip_if_file_exists=skip_if_file_exists,
+247.             accept_hooks=_accept_hooks,
+248.             keep_project_on_failure=keep_project_on_failure,
+249.         )
+250.     except (
+251.         ContextDecodingException,
+252.         OutputDirExistsException,
+253.         EmptyDirNameException,
+254.         InvalidModeException,
+255.         FailedHookException,
+256.         UnknownExtension,
+257.         InvalidZipRepository,
+258.         RepositoryNotFound,
+259.         RepositoryCloneFailed,
+260.     ) as e:
+261.         click.echo(e)
+262.         sys.exit(1)
+263.     except UndefinedVariableInTemplate as undefined_err:
+264.         click.echo(f'{undefined_err.message}')
+265.         click.echo(f'Error message: {undefined_err.error.message}')
+266. 
+267.         context_str = json.dumps(undefined_err.context, indent=4, sort_keys=True)
+268.         click.echo(f'Context: {context_str}')
+269.         sys.exit(1)
+270. 
+271. 
+272. if __name__ == "__main__":
+273.     main()
+274.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 24s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/main.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/main.py
+
+<details>
+<summary>215 lines</summary>
+
+```
+1. """
+2. Main entry point for the `cookiecutter` command.
+3. 
+4. The code in this module is also a good example of how to use Cookiecutter as a
+5. library rather than a script.
+6. """
+7. 
+8. from __future__ import annotations
+9. 
+10. import logging
+11. import os
+12. import sys
+13. from copy import copy
+14. from pathlib import Path
+15. from typing import Any
+16. 
+17. from cookiecutter.config import get_user_config
+18. from cookiecutter.exceptions import InvalidModeException
+19. from cookiecutter.generate import generate_context, generate_files
+20. from cookiecutter.hooks import run_pre_prompt_hook
+21. from cookiecutter.prompt import choose_nested_template, prompt_for_config
+22. from cookiecutter.replay import dump, load
+23. from cookiecutter.repository import determine_repo_dir
+24. from cookiecutter.utils import rmtree
+25. 
+26. logger = logging.getLogger(__name__)
+27. 
+28. 
+29. def cookiecutter(
+30.     template: str,
+31.     checkout: str | None = None,
+32.     no_input: bool = False,
+33.     extra_context: dict[str, Any] | None = None,
+34.     replay: bool | str | None = None,
+35.     overwrite_if_exists: bool = False,
+36.     output_dir: str = '.',
+37.     config_file: str | None = None,
+38.     default_config: bool = False,
+39.     password: str | None = None,
+40.     directory: str | None = None,
+41.     skip_if_file_exists: bool = False,
+42.     accept_hooks: bool | str = True,
+43.     keep_project_on_failure: bool = False,
+44. ) -> str:
+45.     """
+46.     Run Cookiecutter just as if using it from the command line.
+47. 
+48.     :param template: A directory containing a project template directory,
+49.         or a URL to a git repository.
+50.     :param checkout: The branch, tag or commit ID to checkout after clone.
+51.     :param no_input: Do not prompt for user input.
+52.         Use default values for template parameters taken from `cookiecutter.json`, user
+53.         config and `extra_dict`. Force a refresh of cached resources.
+54.     :param extra_context: A dictionary of context that overrides default
+55.         and user configuration.
+56.     :param replay: Do not prompt for input, instead read from saved json. If
+57.         ``True`` read from the ``replay_dir``.
+58.         if it exists
+59.     :param overwrite_if_exists: Overwrite the contents of the output directory
+60.         if it exists.
+61.     :param output_dir: Where to output the generated project dir into.
+62.     :param config_file: User configuration file path.
+63.     :param default_config: Use default values rather than a config file.
+64.     :param password: The password to use when extracting the repository.
+65.     :param directory: Relative path to a cookiecutter template in a repository.
+66.     :param skip_if_file_exists: Skip the files in the corresponding directories
+67.         if they already exist.
+68.     :param accept_hooks: Accept pre and post hooks if set to ``True``.
+69.         If set to ``"warn"``, hooks run but emit warnings before execution.
+70.         If ``False``, hooks are skipped.
+71.     :param keep_project_on_failure: If `True` keep generated project directory even when
+72.         generation fails
+73.     """
+74.     if replay and ((no_input is not False) or (extra_context is not None)):
+75.         err_msg = (
+76.             "You can not use both replay and no_input or extra_context "
+77.             "at the same time."
+78.         )
+79.         raise InvalidModeException(err_msg)
+80. 
+81.     config_dict = get_user_config(
+82.         config_file=config_file,
+83.         default_config=default_config,
+84.     )
+85.     base_repo_dir, cleanup_base_repo_dir = determine_repo_dir(
+86.         template=template,
+87.         abbreviations=config_dict['abbreviations'],
+88.         clone_to_dir=config_dict['cookiecutters_dir'],
+89.         checkout=checkout,
+90.         no_input=no_input,
+91.         password=password,
+92.         directory=directory,
+93.     )
+94.     repo_dir, cleanup = base_repo_dir, cleanup_base_repo_dir
+95.     # Run pre_prompt hook
+96.     repo_dir = str(run_pre_prompt_hook(base_repo_dir)) if accept_hooks else repo_dir
+97.     # Always remove temporary dir if it was created
+98.     cleanup = repo_dir != base_repo_dir
+99. 
+100.     import_patch = _patch_import_path_for_repo(repo_dir)
+101.     template_name = os.path.basename(os.path.abspath(repo_dir))
+102.     if replay:
+103.         with import_patch:
+104.             if isinstance(replay, bool):
+105.                 context_from_replayfile = load(config_dict['replay_dir'], template_name)
+106.             else:
+107.                 path, template_name = os.path.split(os.path.splitext(replay)[0])
+108.                 context_from_replayfile = load(path, template_name)
+109. 
+110.     context_file = os.path.join(repo_dir, 'cookiecutter.json')
+111.     logger.debug('context_file is %s', context_file)
+112. 
+113.     if replay:
+114.         context = generate_context(
+115.             context_file=context_file,
+116.             default_context=config_dict['default_context'],
+117.             extra_context=None,
+118.         )
+119.         logger.debug('replayfile context: %s', context_from_replayfile)
+120.         items_for_prompting = {
+121.             k: v
+122.             for k, v in context['cookiecutter'].items()
+123.             if k not in context_from_replayfile['cookiecutter']
+124.         }
+125.         context_for_prompting = {}
+126.         context_for_prompting['cookiecutter'] = items_for_prompting
+127.         context = context_from_replayfile
+128.         logger.debug('prompting context: %s', context_for_prompting)
+129.     else:
+130.         context = generate_context(
+131.             context_file=context_file,
+132.             default_context=config_dict['default_context'],
+133.             extra_context=extra_context,
+134.         )
+135.         context_for_prompting = context
+136.     # preserve the original cookiecutter options
+137.     # print(context['cookiecutter'])
+138.     context['_cookiecutter'] = {
+139.         k: v for k, v in context['cookiecutter'].items() if not k.startswith("_")
+140.     }
+141. 
+142.     # prompt the user to manually configure at the command line.
+143.     # except when 'no-input' flag is set
+144. 
+145.     with import_patch:
+146.         if {"template", "templates"} & set(context["cookiecutter"].keys()):
+147.             nested_template = choose_nested_template(context, repo_dir, no_input)
+148.             return cookiecutter(
+149.                 template=nested_template,
+150.                 checkout=checkout,
+151.                 no_input=no_input,
+152.                 extra_context=extra_context,
+153.                 replay=replay,
+154.                 overwrite_if_exists=overwrite_if_exists,
+155.                 output_dir=output_dir,
+156.                 config_file=config_file,
+157.                 default_config=default_config,
+158.                 password=password,
+159.                 directory=directory,
+160.                 skip_if_file_exists=skip_if_file_exists,
+161.                 accept_hooks=accept_hooks,
+162.                 keep_project_on_failure=keep_project_on_failure,
+163.             )
+164.         if context_for_prompting['cookiecutter']:
+165.             context['cookiecutter'].update(
+166.                 prompt_for_config(context_for_prompting, no_input)
+167.             )
+168. 
+169.     logger.debug('context is %s', context)
+170. 
+171.     # include template dir or url in the context dict
+172.     context['cookiecutter']['_template'] = template
+173. 
+174.     # include output+dir in the context dict
+175.     context['cookiecutter']['_output_dir'] = os.path.abspath(output_dir)
+176. 
+177.     # include repo dir or url in the context dict
+178.     context['cookiecutter']['_repo_dir'] = f"{repo_dir}"
+179. 
+180.     # include checkout details in the context dict
+181.     context['cookiecutter']['_checkout'] = checkout
+182. 
+183.     dump(config_dict['replay_dir'], template_name, context)
+184. 
+185.     # Create project from local context and project template.
+186.     with import_patch:
+187.         result = generate_files(
+188.             repo_dir=repo_dir,
+189.             context=context,
+190.             overwrite_if_exists=overwrite_if_exists,
+191.             skip_if_file_exists=skip_if_file_exists,
+192.             output_dir=output_dir,
+193.             accept_hooks=accept_hooks,
+194.             keep_project_on_failure=keep_project_on_failure,
+195.         )
+196. 
+197.     # Cleanup (if required)
+198.     if cleanup:
+199.         rmtree(repo_dir)
+200.     if cleanup_base_repo_dir:
+201.         rmtree(base_repo_dir)
+202.     return result
+203. 
+204. 
+205. class _patch_import_path_for_repo:  # noqa: N801
+206.     def __init__(self, repo_dir: Path | str) -> None:
+207.         self._repo_dir = f"{repo_dir}" if isinstance(repo_dir, Path) else repo_dir
+208. 
+209.     def __enter__(self) -> None:
+210.         self._path = copy(sys.path)
+211.         sys.path.append(self._repo_dir)
+212. 
+213.     def __exit__(self, _type, _value, _traceback):  # type: ignore[no-untyped-def]
+214.         sys.path = self._path
+215.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 24s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/hooks.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/hooks.py
+
+<details>
+<summary>220 lines</summary>
+
+```
+1. """Functions for discovering and executing various cookiecutter hooks."""
+2. 
+3. from __future__ import annotations
+4. 
+5. import errno
+6. import logging
+7. import os
+8. import subprocess
+9. import sys
+10. import tempfile
+11. from pathlib import Path
+12. from typing import Any
+13. 
+14. from jinja2.exceptions import UndefinedError
+15. 
+16. from cookiecutter import utils
+17. from cookiecutter.exceptions import FailedHookException
+18. from cookiecutter.utils import (
+19.     create_env_with_context,
+20.     create_tmp_repo_dir,
+21.     rmtree,
+22.     work_in,
+23. )
+24. 
+25. logger = logging.getLogger(__name__)
+26. 
+27. _HOOKS = [
+28.     'pre_prompt',
+29.     'pre_gen_project',
+30.     'post_gen_project',
+31. ]
+32. EXIT_SUCCESS = 0
+33. 
+34. 
+35. def valid_hook(hook_file: str, hook_name: str) -> bool:
+36.     """Determine if a hook file is valid.
+37. 
+38.     :param hook_file: The hook file to consider for validity
+39.     :param hook_name: The hook to find
+40.     :return: The hook file validity
+41.     """
+42.     filename = os.path.basename(hook_file)
+43.     basename = os.path.splitext(filename)[0]
+44.     matching_hook = basename == hook_name
+45.     supported_hook = basename in _HOOKS
+46.     backup_file = filename.endswith('~')
+47. 
+48.     return matching_hook and supported_hook and not backup_file
+49. 
+50. 
+51. def find_hook(hook_name: str, hooks_dir: str = 'hooks') -> list[str] | None:
+52.     """Return a dict of all hook scripts provided.
+53. 
+54.     Must be called with the project template as the current working directory.
+55.     Dict's key will be the hook/script's name, without extension, while values
+56.     will be the absolute path to the script. Missing scripts will not be
+57.     included in the returned dict.
+58. 
+59.     :param hook_name: The hook to find
+60.     :param hooks_dir: The hook directory in the template
+61.     :return: The absolute path to the hook script or None
+62.     """
+63.     logger.debug('hooks_dir is %s', os.path.abspath(hooks_dir))
+64. 
+65.     if not os.path.isdir(hooks_dir):
+66.         logger.debug('No hooks/dir in template_dir')
+67.         return None
+68. 
+69.     scripts = [
+70.         os.path.abspath(os.path.join(hooks_dir, hook_file))
+71.         for hook_file in os.listdir(hooks_dir)
+72.         if valid_hook(hook_file, hook_name)
+73.     ]
+74. 
+75.     if len(scripts) == 0:
+76.         return None
+77.     return scripts
+78. 
+79. 
+80. def run_script(script_path: str, cwd: Path | str = '.') -> None:
+81.     """Execute a script from a working directory.
+82. 
+83.     :param script_path: Absolute path to the script to run.
+84.     :param cwd: The directory to run the script from.
+85.     """
+86.     run_thru_shell = sys.platform.startswith('win')
+87.     if script_path.endswith('.py'):
+88.         script_command = [sys.executable, script_path]
+89.     else:
+90.         script_command = [script_path]
+91. 
+92.     utils.make_executable(script_path)
+93. 
+94.     try:
+95.         proc = subprocess.Popen(script_command, shell=run_thru_shell, cwd=cwd)  # nosec
+96.         exit_status = proc.wait()
+97.         if exit_status != EXIT_SUCCESS:
+98.             msg = f'Hook script failed (exit status: {exit_status})'
+99.             raise FailedHookException(msg)
+100.     except OSError as err:
+101.         if err.errno == errno.ENOEXEC:
+102.             msg = 'Hook script failed, might be an empty file or missing a shebang'
+103.             raise FailedHookException(msg) from err
+104.         msg = f'Hook script failed (error: {err})'
+105.         raise FailedHookException(msg) from err
+106. 
+107. 
+108. def run_script_with_context(
+109.     script_path: Path | str, cwd: Path | str, context: dict[str, Any]
+110. ) -> None:
+111.     """Execute a script after rendering it with Jinja.
+112. 
+113.     :param script_path: Absolute path to the script to run.
+114.     :param cwd: The directory to run the script from.
+115.     :param context: Cookiecutter project template context.
+116.     """
+117.     _, extension = os.path.splitext(script_path)
+118. 
+119.     contents = Path(script_path).read_text(encoding='utf-8')
+120. 
+121.     with tempfile.NamedTemporaryFile(delete=False, mode='wb', suffix=extension) as temp:
+122.         env = create_env_with_context(context)
+123.         template = env.from_string(contents)
+124.         output = template.render(**context)
+125.         temp.write(output.encode('utf-8'))
+126. 
+127.     run_script(temp.name, cwd)
+128. 
+129. 
+130. def run_hook(
+131.     hook_name: str,
+132.     project_dir: Path | str,
+133.     context: dict[str, Any],
+134.     accept_hooks: bool | str = True,
+135. ) -> None:
+136.     """
+137.     Try to find and execute a hook from the specified project directory.
+138. 
+139.     :param hook_name: The hook to execute.
+140.     :param project_dir: The directory to execute the script from.
+141.     :param context: Cookiecutter project context.
+142.     :param accept_hooks: Accept hooks if ``True``, run with warnings if
+143.         ``"warn"``, or skip if ``False``.
+144.     """
+145.     scripts = find_hook(hook_name)
+146.     if not scripts:
+147.         logger.debug('No %s hook found', hook_name)
+148.         return
+149.     if accept_hooks == "warn":
+150.         logger.warning(
+151.             'Running hook %s (warn mode: review hook scripts for safety)',
+152.             hook_name,
+153.         )
+154.     else:
+155.         logger.debug('Running hook %s', hook_name)
+156.     for script in scripts:
+157.         if accept_hooks == "warn":
+158.             logger.warning('Executing hook script: %s', script)
+159.         run_script_with_context(script, project_dir, context)
+160. 
+161. 
+162. def run_hook_from_repo_dir(
+163.     repo_dir: Path | str,
+164.     hook_name: str,
+165.     project_dir: Path | str,
+166.     context: dict[str, Any],
+167.     delete_project_on_failure: bool,
+168.     accept_hooks: bool | str = True,
+169. ) -> None:
+170.     """Run hook from repo directory, clean project directory if hook fails.
+171. 
+172.     :param repo_dir: Project template input directory.
+173.     :param hook_name: The hook to execute.
+174.     :param project_dir: The directory to execute the script from.
+175.     :param context: Cookiecutter project context.
+176.     :param delete_project_on_failure: Delete the project directory on hook
+177.         failure?
+178.     :param accept_hooks: Accept hooks if ``True``, run with warnings if
+179.         ``"warn"``, or skip if ``False``.
+180.     """
+181.     with work_in(repo_dir):
+182.         try:
+183.             run_hook(hook_name, project_dir, context, accept_hooks=accept_hooks)
+184.         except (
+185.             FailedHookException,
+186.             UndefinedError,
+187.         ):
+188.             if delete_project_on_failure:
+189.                 rmtree(project_dir)
+190.             logger.exception(
+191.                 "Stopping generation because %s hook "
+192.                 "script didn't exit successfully",
+193.                 hook_name,
+194.             )
+195.             raise
+196. 
+197. 
+198. def run_pre_prompt_hook(repo_dir: Path | str) -> Path | str:
+199.     """Run pre_prompt hook from repo directory.
+200. 
+201.     :param repo_dir: Project template input directory.
+202.     """
+203.     # Check if we have a valid pre_prompt script
+204.     with work_in(repo_dir):
+205.         scripts = find_hook('pre_prompt')
+206.         if not scripts:
+207.             return repo_dir
+208. 
+209.     # Create a temporary directory
+210.     repo_dir = create_tmp_repo_dir(repo_dir)
+211.     with work_in(repo_dir):
+212.         scripts = find_hook('pre_prompt') or []
+213.         for script in scripts:
+214.             try:
+215.                 run_script(script, str(repo_dir))
+216.             except FailedHookException as e:  # noqa: PERF203
+217.                 msg = 'Pre-Prompt Hook script failed'
+218.                 raise FailedHookException(msg) from e
+219.     return repo_dir
+220.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 24s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/generate.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/generate.py (lines 1-260)
+
+<details>
+<summary>260 lines</summary>
+
+```
+1. """Functions for generating a project from a project template."""
+2. 
+3. from __future__ import annotations
+4. 
+5. import fnmatch
+6. import json
+7. import logging
+8. import os
+9. import shutil
+10. import warnings
+11. from collections import OrderedDict
+12. from pathlib import Path
+13. from typing import Any
+14. 
+15. from binaryornot.check import is_binary
+16. from jinja2 import Environment, FileSystemLoader
+17. from jinja2.exceptions import TemplateSyntaxError, UndefinedError
+18. from rich.prompt import InvalidResponse
+19. 
+20. from cookiecutter.exceptions import (
+21.     ContextDecodingException,
+22.     EmptyDirNameException,
+23.     OutputDirExistsException,
+24.     UndefinedVariableInTemplate,
+25. )
+26. from cookiecutter.find import find_template
+27. from cookiecutter.hooks import run_hook_from_repo_dir
+28. from cookiecutter.prompt import YesNoPrompt
+29. from cookiecutter.utils import (
+30.     create_env_with_context,
+31.     make_sure_path_exists,
+32.     rmtree,
+33.     work_in,
+34. )
+35. 
+36. logger = logging.getLogger(__name__)
+37. 
+38. 
+39. def is_copy_only_path(path: str, context: dict[str, Any]) -> bool:
+40.     """Check whether the given `path` should only be copied and not rendered.
+41. 
+42.     Returns True if `path` matches a pattern in the given `context` dict,
+43.     otherwise False.
+44. 
+45.     :param path: A file-system path referring to a file or dir that
+46.         should be rendered or just copied.
+47.     :param context: cookiecutter context.
+48.     """
+49.     try:
+50.         for dont_render in context['cookiecutter']['_copy_without_render']:
+51.             if fnmatch.fnmatch(path, dont_render):
+52.                 return True
+53.     except KeyError:
+54.         return False
+55. 
+56.     return False
+57. 
+58. 
+59. def apply_overwrites_to_context(
+60.     context: dict[str, Any],
+61.     overwrite_context: dict[str, Any],
+62.     *,
+63.     in_dictionary_variable: bool = False,
+64. ) -> None:
+65.     """Modify the given context in place based on the overwrite_context."""
+66.     for variable, overwrite in overwrite_context.items():
+67.         if variable not in context:
+68.             if not in_dictionary_variable:
+69.                 # We are dealing with a new variable on first level, ignore
+70.                 continue
+71.             # We are dealing with a new dictionary variable in a deeper level
+72.             context[variable] = overwrite
+73. 
+74.         context_value = context[variable]
+75.         if isinstance(context_value, list):
+76.             if in_dictionary_variable:
+77.                 context[variable] = overwrite
+78.                 continue
+79.             if isinstance(overwrite, list):
+80.                 # We are dealing with a multichoice variable
+81.                 # Let's confirm all choices are valid for the given context
+82.                 if set(overwrite).issubset(set(context_value)):
+83.                     context[variable] = overwrite
+84.                 else:
+85.                     msg = (
+86.                         f"{overwrite} provided for multi-choice variable "
+87.                         f"{variable}, but valid choices are {context_value}"
+88.                     )
+89.                     raise ValueError(msg)
+90.             else:
+91.                 # We are dealing with a choice variable
+92.                 if overwrite in context_value:
+93.                     # This overwrite is actually valid for the given context
+94.                     # Let's set it as default (by definition first item in list)
+95.                     # see ``cookiecutter.prompt.prompt_choice_for_config``
+96.                     context_value.remove(overwrite)
+97.                     context_value.insert(0, overwrite)
+98.                 else:
+99.                     msg = (
+100.                         f"{overwrite} provided for choice variable "
+101.                         f"{variable}, but the choices are {context_value}."
+102.                     )
+103.                     raise ValueError(msg)
+104.         elif isinstance(context_value, dict) and isinstance(overwrite, dict):
+105.             # Partially overwrite some keys in original dict
+106.             apply_overwrites_to_context(
+107.                 context_value, overwrite, in_dictionary_variable=True
+108.             )
+109.             context[variable] = context_value
+110.         elif isinstance(context_value, bool) and isinstance(overwrite, str):
+111.             # We are dealing with a boolean variable
+112.             # Convert overwrite to its boolean counterpart
+113.             try:
+114.                 context[variable] = YesNoPrompt().process_response(overwrite)
+115.             except InvalidResponse as err:
+116.                 msg = (
+117.                     f"{overwrite} provided for variable "
+118.                     f"{variable} could not be converted to a boolean."
+119.                 )
+120.                 raise ValueError(msg) from err
+121.         else:
+122.             # Simply overwrite the value for this variable
+123.             context[variable] = overwrite
+124. 
+125. 
+126. def generate_context(
+127.     context_file: str = 'cookiecutter.json',
+128.     default_context: dict[str, Any] | None = None,
+129.     extra_context: dict[str, Any] | None = None,
+130. ) -> dict[str, Any]:
+131.     """Generate the context for a Cookiecutter project template.
+132. 
+133.     Loads the JSON file as a Python object, with key being the JSON filename.
+134. 
+135.     :param context_file: JSON file containing key/value pairs for populating
+136.         the cookiecutter's variables.
+137.     :param default_context: Dictionary containing config to take into account.
+138.     :param extra_context: Dictionary containing configuration overrides
+139.     """
+140.     context = OrderedDict([])
+141. 
+142.     try:
+143.         with open(context_file, encoding='utf-8') as file_handle:
+144.             obj = json.load(file_handle, object_pairs_hook=OrderedDict)
+145.     except ValueError as e:
+146.         # JSON decoding error.  Let's throw a new exception that is more
+147.         # friendly for the developer or user.
+148.         full_fpath = os.path.abspath(context_file)
+149.         json_exc_message = str(e)
+150.         our_exc_message = (
+151.             f"JSON decoding error while loading '{full_fpath}'. "
+152.             f"Decoding error details: '{json_exc_message}'"
+153.         )
+154.         raise ContextDecodingException(our_exc_message) from e
+155. 
+156.     # Add the Python object to the context dictionary
+157.     file_name = os.path.split(context_file)[1]
+158.     file_stem = file_name.split('.')[0]
+159.     context[file_stem] = obj
+160. 
+161.     # Overwrite context variable defaults with the default context from the
+162.     # user's global config, if available
+163.     if default_context:
+164.         try:
+165.             apply_overwrites_to_context(obj, default_context)
+166.         except ValueError as error:
+167.             warnings.warn(f"Invalid default received: {error}")
+168.     if extra_context:
+169.         apply_overwrites_to_context(obj, extra_context)
+170. 
+171.     logger.debug('Context generated is %s', context)
+172.     return context
+173. 
+174. 
+175. def generate_file(
+176.     project_dir: str,
+177.     infile: str,
+178.     context: dict[str, Any],
+179.     env: Environment,
+180.     skip_if_file_exists: bool = False,
+181. ) -> None:
+182.     """Render filename of infile as name of outfile, handle infile correctly.
+183. 
+184.     Dealing with infile appropriately:
+185. 
+186.         a. If infile is a binary file, copy it over without rendering.
+187.         b. If infile is a text file, render its contents and write the
+188.            rendered infile to outfile.
+189. 
+190.     Precondition:
+191. 
+192.         When calling `generate_file()`, the root template dir must be the
+193.         current working directory. Using `utils.work_in()` is the recommended
+194.         way to perform this directory change.
+195. 
+196.     :param project_dir: Absolute path to the resulting generated project.
+197.     :param infile: Input file to generate the file from. Relative to the root
+198.         template dir.
+199.     :param context: Dict for populating the cookiecutter's variables.
+200.     :param env: Jinja2 template execution environment.
+201.     """
+202.     logger.debug('Processing file %s', infile)
+203. 
+204.     # Render the path to the output file (not including the root project dir)
+205.     outfile_tmpl = env.from_string(infile)
+206. 
+207.     outfile = os.path.join(project_dir, outfile_tmpl.render(**context))
+208.     file_name_is_empty = os.path.isdir(outfile)
+209.     if file_name_is_empty:
+210.         logger.debug('The resulting file name is empty: %s', outfile)
+211.         return
+212. 
+213.     if skip_if_file_exists and os.path.exists(outfile):
+214.         logger.debug('The resulting file already exists: %s', outfile)
+215.         return
+216. 
+217.     logger.debug('Created file at %s', outfile)
+218. 
+219.     # Just copy over binary files. Don't render.
+220.     logger.debug("Check %s to see if it's a binary", infile)
+221.     if is_binary(infile):
+222.         logger.debug('Copying binary %s to %s without rendering', infile, outfile)
+223.         shutil.copyfile(infile, outfile)
+224.         shutil.copymode(infile, outfile)
+225.         return
+226. 
+227.     # Force fwd slashes on Windows for get_template
+228.     # This is a by-design Jinja issue
+229.     infile_fwd_slashes = infile.replace(os.path.sep, '/')
+230. 
+231.     # Render the file
+232.     try:
+233.         tmpl = env.get_template(infile_fwd_slashes)
+234.     except TemplateSyntaxError as exception:
+235.         # Disable translated so that printed exception contains verbose
+236.         # information about syntax error location
+237.         exception.translated = False
+238.         raise
+239.     rendered_file = tmpl.render(**context)
+240. 
+241.     if context['cookiecutter'].get('_new_lines', False):
+242.         # Use `_new_lines` from context, if configured.
+243.         newline = context['cookiecutter']['_new_lines']
+244.         logger.debug('Using configured newline character %s', repr(newline))
+245.     else:
+246.         # Detect original file newline to output the rendered file.
+247.         # Note that newlines can be a tuple if file contains mixed line endings.
+248.         # In this case, we pick the first line ending we detected.
+249.         with open(infile, encoding='utf-8') as rd:
+250.             rd.readline()  # Read only the first line to load a 'newlines' value.
+251.         newline = rd.newlines[0] if isinstance(rd.newlines, tuple) else rd.newlines
+252.         logger.debug('Using detected newline character %s', repr(newline))
+253. 
+254.     logger.debug('Writing contents to file %s', outfile)
+255. 
+256.     with open(outfile, 'w', encoding='utf-8', newline=newline) as fh:
+257.         fh.write(rendered_file)
+258. 
+259.     # Apply file permissions to output file
+260.     shutil.copymode(infile, outfile)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 29s</sub>
+
+### 💬 Copilot
+
+I’ve got the root cause: the new `warn` branch changed the fallback so `--accept-hooks=no` now passes the literal string `"no"`, which is truthy and still runs hooks. I’m fixing that at the CLI boundary so downstream behavior stays unchanged.
+
+---
+
+<sub>⏱️ 29s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/cli.py\n@@\n     if accept_hooks == \"ask\":\n         _accept_hooks = click.confirm(\"Do you want to execute hooks?\")\n     elif accept_hooks == \"warn\":\n         _accept_hooks = \"warn\"\n     elif accept_hooks == \"yes\":\n         _accept_hooks = True\n     else:\n-        _accept_hooks = accept_hooks\n+        _accept_hooks = False\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo/cookiecutter/cli.py
+```
+
+
+---
+
+<sub>⏱️ 36s</sub>
+
+### ✅ `bash`
+
+**Run accept-hooks regression tests**
+
+$ docker exec bugbash-e03d9295 bash -c "cd /repo && python3 -m pytest tests/test_cli.py::test_cli_accept_hooks[--output-dir---accept-hooks=no-None-False] tests/test_cli.py::test_cli_accept_hooks[-o---accept-hooks=no-None-False] -xvs"
+
+<details>
+<summary>34 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: cov-6.2.1, mock-3.14.1, anyio-4.10.0
+collecting ... collected 2 items
+
+tests/test_cli.py::test_cli_accept_hooks[--output-dir---accept-hooks=no-None-False] PASSED
+tests/test_cli.py::test_cli_accept_hooks[-o---accept-hooks=no-None-False] PASSED
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.10.20-final-0 _______________
+
+Name                          Stmts   Miss  Cover   Missing
+-----------------------------------------------------------
+cookiecutter/__init__.py          2      0   100%
+cookiecutter/cli.py              90     38    58%   51-56, 67-94, 209-210, 214-215, 222, 224, 226, 231, 250-269, 273
+cookiecutter/config.py           61     45    26%   38-39, 48-58, 63-86, 112-140
+cookiecutter/environment.py      23     14    39%   28-43, 51-56, 71
+cookiecutter/exceptions.py       26      4    85%   137-139, 143
+cookiecutter/extensions.py       70     70     0%   3-175
+cookiecutter/find.py             16      8    50%   24-38
+cookiecutter/generate.py        202    175    13%   49-56, 66-123, 140-172, 202-260, 271-297, 316-322, 349-472
+cookiecutter/hooks.py            95     72    24%   42-48, 63-77, 86-105, 117-127, 145-159, 181-195, 204-219
+cookiecutter/log.py              22      5    77%   40-44
+cookiecutter/main.py             73     52    29%   74-202, 207, 210-211, 214
+cookiecutter/prompt.py          191    152    20%   31-42, 53-58, 75-80, 88, 100-135, 146-158, 171, 181-189, 220-236, 241-247, 257-259, 275-281, 292-363, 376-403, 418-438
+cookiecutter/replay.py           25     17    32%   21-23, 28-37, 42-51
+cookiecutter/repository.py       58     44    24%   30, 35, 44-53, 62-67, 83-102, 136-174
+cookiecutter/utils.py            53     31    42%   31-32, 40, 48-53, 62-68, 76-77, 83-89, 94-99, 104-106
+cookiecutter/vcs.py              63     48    24%   41-51, 60, 80-139
+cookiecutter/zipfile.py          64     54    16%   38-125
+-----------------------------------------------------------
+TOTAL                          1134    829    27%
+============================== 2 passed in 0.47s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 40s</sub>
+
+### 💬 Copilot
+
+The regression is fixed; I’m grabbing the final patch so the handoff includes the exact change.
+
+---
+
+<sub>⏱️ 41s</sub>
+
+### ✅ `bash`
+
+**Show final git diff**
+
+$ cd /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_gpt-5.4_liwnp1v_/repo && git --no-pager diff
+
+<details>
+<summary>13 lines</summary>
+
+```diff
+diff --git a/cookiecutter/cli.py b/cookiecutter/cli.py
+index 750b2eb..472c942 100644
+--- a/cookiecutter/cli.py
++++ b/cookiecutter/cli.py
+@@ -225,7 +225,7 @@ def main(
+     elif accept_hooks == "yes":
+         _accept_hooks = True
+     else:
+-        _accept_hooks = accept_hooks
++        _accept_hooks = False
+ 
+     if replay_file:
+         replay = replay_file
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 45s</sub>
+
+### 💬 Copilot
+
+Fixed `--accept-hooks=no` so hooks are skipped again. The bug was in `cookiecutter/cli.py`: after adding the new `warn` mode, the `"no"` CLI value was being forwarded as the truthy string `"no"` instead of the boolean `False`, so hook execution still happened.
+
+**Patch**
+```diff
+diff --git a/cookiecutter/cli.py b/cookiecutter/cli.py
+index 750b2eb..472c942 100644
+--- a/cookiecutter/cli.py
++++ b/cookiecutter/cli.py
+@@ -225,7 +225,7 @@ def main(
+     elif accept_hooks == "yes":
+         _accept_hooks = True
+     else:
+-        _accept_hooks = accept_hooks
++        _accept_hooks = False
+ 
+     if replay_file:
+         replay = replay_file
+```
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
