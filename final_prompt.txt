@@ -1,0 +1,60 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: cookiecutter/cookiecutter
+- Local repo: /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_goldeneye_6ak_qb00/repo  (read & edit files here)
+- Docker container: bugbash-ed4c5685  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Hooks still execute even when I explicitly disable them
+
+Hi,
+
+I recently updated cookiecutter and noticed something strange. I have a template that includes a post-generation hook that does some cleanup work (deleting temp files, running formatters, etc.). Sometimes when I'm iterating on the template itself I want to skip those hooks so generation is faster.
+
+I've been using `--accept-hooks=no` on the command line for a while and it always worked fine — the project would generate without running any of the hook scripts. But after upgrading, the hooks are running every time now regardless of what I pass.
+
+Here's roughly what I'm doing:
+
+```
+cookiecutter my-template --no-input --accept-hooks=no
+```
+
+I can see the hook output in my terminal, so I know it's definitely still executing. This is a problem because one of my hooks modifies generated files, and when I'm debugging the template I need the raw output without any post-processing.
+
+I tried `--accept-hooks no` (with a space instead of equals) and same thing. The `--accept-hooks=yes` and the ask mode seem to work normally — it's specifically when trying to opt out of hooks that it seems to be ignored.
+
+Is this possibly related to some dependency update? I'm on Python 3.10 on Ubuntu. I wonder if something changed in how the CLI framework parses option values. Or maybe there's some new environment variable or config setting that's overriding my command line flag?
+
+This is kind of a blocker for my workflow since the hooks take a while and sometimes fail on purpose during template development, which kills the whole generation.
+
+Thanks!
+
+## Setup (if needed)
+```bash
+docker exec bugbash-ed4c5685 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_goldeneye_6ak_qb00/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-ed4c5685 bash -c "cd /repo && python3 -m pytest tests/test_cli.py::test_cli_accept_hooks[--output-dir---accept-hooks=no-None-False] tests/test_cli.py::test_cli_accept_hooks[-o---accept-hooks=no-None-False] -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_goldeneye_6ak_qb00/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_goldeneye_6ak_qb00/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-ed4c5685 bash -c "cd /repo && python3 -m pytest tests/test_cli.py::test_cli_accept_hooks[--output-dir---accept-hooks=no-None-False] tests/test_cli.py::test_cli_accept_hooks[-o---accept-hooks=no-None-False] -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__cookiecutter__accept-hooks-warn__logic-algorithm__4dff1811_goldeneye_6ak_qb00/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
