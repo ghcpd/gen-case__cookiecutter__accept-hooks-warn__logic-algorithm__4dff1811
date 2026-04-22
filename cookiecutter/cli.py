@@ -225,7 +225,7 @@ def main(
     elif accept_hooks == "yes":
         _accept_hooks = True
     else:
-        _accept_hooks = accept_hooks
+        _accept_hooks = False
 
     if replay_file:
         replay = replay_file
